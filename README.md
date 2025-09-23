@@ -23,6 +23,8 @@ The **Super Blog** is an API built with **Ruby on Rails 8**, following best prac
 - Automatic API documentation with **Swagger (Rswag)** at `/api-docs`.
 - Containerization with **Docker and Docker Compose**.
 - Automatic seeding through the API to generate a large volume of data (posts, users, and ratings).
+- JSON API pattern
+- Restful API
 
 ## Features:
 
