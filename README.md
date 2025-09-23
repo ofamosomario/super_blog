@@ -2,6 +2,20 @@
 
 # Super Blog
 
+In this project, instead of using a simple string login for authentication, I implemented the **built-in authentication system introduced in Ruby on Rails 8**.
+
+With this setup, a user can create a post **either as a registered user or as a guest**:
+
+* If the user is already authenticated, the post is directly associated with their account.
+* If the user is **not authenticated**, the system automatically provisions an account for them behind the scenes:
+  * A unique **email address** is generated.
+  * A secure **password** is created.
+  * The post is then linked to this newly created user.
+
+This way, every post in the system always belongs to a valid user account, while still providing a frictionless experience where someone can contribute content without having to explicitly sign up first.
+
+Later, the guest user can log in using the generated credentials (if shared with them), or continue posting as a guest, and all of their content remains properly tied to their user record.
+
 The **Super Blog** is an API built with **Ruby on Rails 8**, following best practices in architecture, testing, and documentation.The project was designed to serve as an example of:
 
 - Modern **Rails API** (Rails 8, Ruby 3.3.6).
