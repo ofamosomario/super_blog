@@ -1,0 +1,275 @@
+---
+openapi: 3.0.1
+info:
+  title: Super Blog - API V1
+  version: v1
+paths:
+  "/api/v1/posts/ip_users":
+    get:
+      summary: List IPs that were posted by several different users
+      tags:
+      - Posts
+      description: Returns IPs with an array of distinct user emails who posted from
+        them. Filtered by min_users (default 2). Ordered by user count desc.
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: How many IP groups to return (default 50, max 1000).
+        schema:
+          type: integer
+      - name: min_users
+        in: query
+        required: false
+        description: Minimum number of distinct users that must have posted from the
+          same IP.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Returns multiple IP groups when available
+  "/api/v1/posts/{post_id}/rates":
+    post:
+      summary: Rate a post
+      tags:
+      - Posts
+      description: Rate a post. Each user can rate a post only once. If already rated,
+        updates the rating.
+      security:
+      - Bearer: []
+      parameters:
+      - name: post_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: Rating updated successfully
+        '422':
+          description: Validation errors - invalid rating value
+  "/api/v1/posts":
+    get:
+      summary: List top posts by average rating
+      tags:
+      - Posts
+      description: Returns posts ordered by average rating (DESC). Tie-breaks by rates_count
+        and posts.id DESC.
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: How many posts to return (default 10, max 100).
+        schema:
+          type: integer
+      - name: min_rates
+        in: query
+        required: false
+        description: Minimum number of ratings a post must have to be included.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Applies min_rates filter
+    post:
+      summary: Create a post
+      tags:
+      - Posts
+      description: Create a new post with title/body/user login and user ip. If user
+        doesn't exist, it is created.
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: Post created (guest user is created)
+        '422':
+          description: Validation errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/post"
+  "/api/v1/users/passwords":
+    post:
+      summary: Reset user password
+      tags:
+      - Users
+      description: Reset the user password
+      operationId: resetUserPassword
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: The password link has been sent
+        '422':
+          description: User not found
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/recover_password"
+  "/api/v1/users/sessions":
+    post:
+      summary: Authenticate a user
+      tags:
+      - Sessions
+      description: Authenticate a user on the session
+      operationId: authenticateUser
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: User authenticated successfully
+        '401':
+          description: Unauthorized
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/sessions"
+  "/api/v1/users":
+    post:
+      summary: Create an user
+      tags:
+      - Users
+      description: Create an user
+      operationId: createUser
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: User created
+        '422':
+          description: Invalid user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/user"
+  "/api/v1/users/:id":
+    put:
+      summary: Update an user
+      tags:
+      - Users
+      description: Update an user
+      security:
+      - Bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: User updated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/user"
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:8080
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    recover_password:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                email_address:
+                  type: string
+                  example: test@email.com
+              required:
+              - email_address
+    post:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                title:
+                  type: string
+                body:
+                  type: string
+                ip_address:
+                  type: string
+                  nullable: true
+                email_address:
+                  type: string
+                  nullable: true
+                password:
+                  type: string
+                  nullable: true
+              required:
+              - title
+              - body
+    rate:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                post_id:
+                  type: integer
+                  example: 1
+                  description: ID of the post to rate
+                value:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  example: 5
+                  description: Rating value between 1 and 5
+              required:
+              - post_id
+              - value
+    sessions:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                email_address:
+                  type: string
+                  example: test@gmail.com
+                password:
+                  type: string
+                  example: password
+    user:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attributes:
+              type: object
+              properties:
+                email_address:
+                  type: string
+                  example: test@gmail.com
+                password:
+                  type: string
+                  example: password
+              required:
+              - email_address
+              - password
