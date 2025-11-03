@@ -55,7 +55,7 @@ group :development, :test do
   gem "rspec-rails", "~> 8.0.0"
 
   # Use shoulda-matchers for tests [https://github.com/thoughtbot/shoulda-matchers]
-  gem "shoulda-matchers", "~> 6.0"
+  gem "shoulda-matchers", "~> 7.0"
 
   # Use Factory Bot for tests [https://github.com/thoughtbot/factory_bot_rails]
   gem "factory_bot_rails"
